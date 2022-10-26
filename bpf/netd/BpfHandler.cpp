@@ -146,8 +146,14 @@ static Result<void> initPrograms(const char* cg2_path) {
     RETURN_IF_NOT_OK(checkProgramAccessible(XT_BPF_DENYLIST_PROG_PATH));
     RETURN_IF_NOT_OK(checkProgramAccessible(XT_BPF_EGRESS_PROG_PATH));
     RETURN_IF_NOT_OK(checkProgramAccessible(XT_BPF_INGRESS_PROG_PATH));
-    RETURN_IF_NOT_OK(attachProgramToCgroup(BPF_EGRESS_PROG_PATH, cg_fd, BPF_CGROUP_INET_EGRESS));
-    RETURN_IF_NOT_OK(attachProgramToCgroup(BPF_INGRESS_PROG_PATH, cg_fd, BPF_CGROUP_INET_INGRESS));
+    auto ret = attachProgramToCgroup(BPF_EGRESS_PROG_PATH, cg_fd, BPF_CGROUP_INET_EGRESS);
+    if (!ret.ok()) {
+        ALOGE("Failed loading egress program: %s", ret.error().message().c_str());
+    }
+    auto ret2 = attachProgramToCgroup(BPF_INGRESS_PROG_PATH, cg_fd, BPF_CGROUP_INET_INGRESS);
+    if (!ret2.ok()) {
+        ALOGE("Failed loading ingress program: %s", ret2.error().message().c_str());
+    }
 
     // For the devices that support cgroup socket filter, the socket filter
     // should be loaded successfully by bpfloader. So we attach the filter to
@@ -206,8 +212,8 @@ static Result<void> initPrograms(const char* cg2_path) {
 
         // This should trivially pass, since we just attached up above,
         // but BPF_PROG_QUERY is only implemented on 4.19+ kernels.
-        if (queryProgram(cg_fd, BPF_CGROUP_INET_EGRESS) <= 0) abort();
-        if (queryProgram(cg_fd, BPF_CGROUP_INET_INGRESS) <= 0) abort();
+        if (ret.ok() && queryProgram(cg_fd, BPF_CGROUP_INET_EGRESS) <= 0) abort();
+        if (ret2.ok() && queryProgram(cg_fd, BPF_CGROUP_INET_INGRESS) <= 0) abort();
         if (queryProgram(cg_fd, BPF_CGROUP_INET_SOCK_CREATE) <= 0) abort();
         if (queryProgram(cg_fd, BPF_CGROUP_INET4_BIND) <= 0) abort();
         if (queryProgram(cg_fd, BPF_CGROUP_INET6_BIND) <= 0) abort();
