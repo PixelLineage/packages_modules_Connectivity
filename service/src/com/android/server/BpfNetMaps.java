@@ -668,7 +668,7 @@ public class BpfNetMaps {
             throw new IllegalStateException("Failed to initialize ingress discard map", e);
         }
 
-        if (isAtLeastB()) {
+        if (isAtLeast25Q2()) {
             synchronized (sLocalNetAccessLock) {
                 if (sLocalNetAccessMap == null) {
                     sLocalNetAccessMap = getLocalNetAccessMap();
@@ -992,9 +992,16 @@ public class BpfNetMaps {
     }
 
     private void throwIfPre25Q2(final String msg) {
-        if (!isAtLeastB()) {
+        if (!isAtLeast25Q2()) {
             throw new UnsupportedOperationException(msg);
         }
+    }
+
+    /*
+     * PixelLineage: local network bpf maps are not available on older kernels.
+     */
+    public static boolean isAtLeast25Q2() {
+        return false;
     }
 
     private void throwIfL4sNotSupported() {
