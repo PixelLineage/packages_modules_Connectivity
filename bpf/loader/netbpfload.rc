@@ -65,5 +65,4 @@ service bpfloader /system/bin/false
     disabled # started on demand via trigger
     user root
     oneshot
-    reboot_on_failure reboot,netbpfload-missing
     updatable
