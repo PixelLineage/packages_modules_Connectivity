@@ -2655,7 +2655,8 @@ public class ConnectivityService extends IConnectivityManager.Stub
                 ? mDeps.makeMultiProxyTracker(mContext, mHandler)
                 : mDeps.makeProxyTracker(mContext, mHandler);
 
-        if (mDeps.isAtLeastB()) {
+        // PixelLineage: no local net ringbuf on old kernels, BpfRingbuf would abort
+        if (mDeps.isAtLeastB() && BpfNetMaps.isAtLeast25Q2()) {
             mLocalNetEventListener = mDeps.getLocalNetEventListener(
                     mContext,
                     mHandler.getLooper(),
@@ -5082,7 +5083,8 @@ public class ConnectivityService extends IConnectivityManager.Stub
             mSatisfiedByLocalNetworkMetrics.start();
         }
 
-        if (mBpfNetMaps.isLoopbackAccessMetricsEnabled()) {
+        // PixelLineage: no loopback ringbuf on old kernels, BpfRingbuf would abort
+        if (mBpfNetMaps.isLoopbackAccessMetricsEnabled() && BpfNetMaps.isAtLeast25Q2()) {
             BpfEventPoller.nativeInitLoopbackEventConsumer();
         }
 

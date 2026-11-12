@@ -1768,7 +1768,8 @@ public class BpfNetMaps {
     public void addLocalNetAccess(final int lpmBitlen, @Nullable final String iface,
             final InetAddress address, final int protocol, final int remotePort,
             final boolean isAllowed) {
-        throwIfPre25Q2("addLocalNetAccess is not available on pre-B devices");
+        // PixelLineage: no local network bpf maps on old kernels, behave as a no-op
+        if (!isAtLeast25Q2()) return;
         if (sLocalNetAccessMap == null) return;
         if (iface == null) {
             Log.e(TAG, "Null iface, skip addLocalNetAccess for " + address);
@@ -1805,7 +1806,8 @@ public class BpfNetMaps {
     @RequiresApi(Build.VERSION_CODES.CUR_DEVELOPMENT)
     public void removeLocalNetAccess(final int lpmBitlen, @Nullable final String iface,
             final InetAddress address, final int protocol, final int remotePort) {
-        throwIfPre25Q2("removeLocalNetAccess is not available on pre-B devices");
+        // PixelLineage: no local network bpf maps on old kernels, behave as a no-op
+        if (!isAtLeast25Q2()) return;
         if (sLocalNetAccessMap == null) return;
         final int ifIndex;
         if (iface == null) {
@@ -1846,7 +1848,8 @@ public class BpfNetMaps {
     @RequiresApi(Build.VERSION_CODES.CUR_DEVELOPMENT)
     public boolean getLocalNetAccess(final int lpmBitlen, @Nullable final String iface,
             final InetAddress address, final int protocol, final int remotePort) {
-        throwIfPre25Q2("getLocalNetAccess is not available on pre-B devices");
+        // PixelLineage: no local network bpf maps on old kernels, behave as a no-op
+        if (!isAtLeast25Q2()) return true;
         final int ifIndex;
         if (iface == null) {
             ifIndex = 0;
@@ -1910,7 +1913,8 @@ public class BpfNetMaps {
      */
     @RequiresApi(Build.VERSION_CODES.CUR_DEVELOPMENT)
     public void addUidToLocalNetBlockMap(final int uid) {
-        throwIfPre25Q2("addUidToLocalNetBlockMap is not available on pre-B devices");
+        // PixelLineage: no local network bpf maps on old kernels, behave as a no-op
+        if (!isAtLeast25Q2()) return;
         try {
             sLocalNetBlockedUidMap.updateEntry(new U32(uid), new Bool(true));
         } catch (ErrnoException e) {
@@ -1924,7 +1928,8 @@ public class BpfNetMaps {
      */
     @RequiresApi(Build.VERSION_CODES.CUR_DEVELOPMENT)
     public boolean isUidBlockedFromUsingLocalNetwork(final int uid) {
-        throwIfPre25Q2("isUidBlockedFromUsingLocalNetwork is not available on pre-B devices");
+        // PixelLineage: no local network bpf maps on old kernels, behave as a no-op
+        if (!isAtLeast25Q2()) return false;
         try {
             final Bool value = sLocalNetBlockedUidMap.getValue(new U32(uid));
             return value == null ? false : value.val;
@@ -1941,7 +1946,8 @@ public class BpfNetMaps {
      */
     @RequiresApi(Build.VERSION_CODES.CUR_DEVELOPMENT)
     public void removeUidFromLocalNetBlockMap(final int uid) {
-        throwIfPre25Q2("removeUidFromLocalNetBlockMap is not available on pre-B devices");
+        // PixelLineage: no local network bpf maps on old kernels, behave as a no-op
+        if (!isAtLeast25Q2()) return;
         try {
             sLocalNetBlockedUidMap.deleteEntry(new U32(uid));
         } catch (ErrnoException e) {
@@ -1954,7 +1960,8 @@ public class BpfNetMaps {
      */
     @RequiresApi(Build.VERSION_CODES.BAKLAVA)
     public void addLocalNetUidAccess(final int uid, @NonNull final String iface) {
-        throwIfPre25Q2("addLocalNetUidAccess is not available on pre-B devices");
+        // PixelLineage: no local network bpf maps on old kernels, behave as a no-op
+        if (!isAtLeast25Q2()) return;
         int ifIndex = mInterfaceTracker.getInterfaceIndex(iface);
         if (ifIndex == 0) {
             Log.e(TAG, "Failed to get if index, skip addLocalNetUidAccess for uid: " + uid
@@ -1975,7 +1982,8 @@ public class BpfNetMaps {
      */
     @RequiresApi(Build.VERSION_CODES.BAKLAVA)
     public void removeLocalNetUidAccess(final int uid, @NonNull final String iface) {
-        throwIfPre25Q2("removeLocalNetUidAccess is not available on pre-B devices");
+        // PixelLineage: no local network bpf maps on old kernels, behave as a no-op
+        if (!isAtLeast25Q2()) return;
         final int ifIndex = mInterfaceTracker.getInterfaceIndex(iface);
         if (ifIndex == 0) {
             Log.e(TAG, "Failed to get if index, skip removeLocalNetUidAccess for uid: " + uid
@@ -2002,7 +2010,8 @@ public class BpfNetMaps {
     @RequiresApi(Build.VERSION_CODES.BAKLAVA)
     public void addLocalNetUidHostAccess(final int uid, final int ifIndex,
             @NonNull final InetAddress address) {
-        throwIfPre25Q2("addLocalNetUidHostAccess is not available on pre-B devices");
+        // PixelLineage: no local network bpf maps on old kernels, behave as a no-op
+        if (!isAtLeast25Q2()) return;
         final LocalNetUidHostAllowlistKey key = new LocalNetUidHostAllowlistKey(
                 uid, ifIndex, address);
         synchronized (sLocalNetAccessLock) {
@@ -2017,7 +2026,8 @@ public class BpfNetMaps {
      */
     @RequiresApi(Build.VERSION_CODES.BAKLAVA)
     public void removeLocalNetHostAllowlistForInterface(final int ifIndex) {
-        throwIfPre25Q2("removeLocalNetHostAllowlistForInterface is not available on pre-B devices");
+        // PixelLineage: no local network bpf maps on old kernels, behave as a no-op
+        if (!isAtLeast25Q2()) return;
         synchronized (sLocalNetAccessLock) {
             incrementLnpGenerationId(true);
             try {
